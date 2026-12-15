@@ -1,4 +1,4 @@
-name: Build AI Vision OCR APK
+name: Build AI Vision OCR APK v3.0
 
 on:
   push:
@@ -75,8 +75,8 @@ jobs:
                   applicationId = "com.aivision.terminal"
                   minSdk = 26
                   targetSdk = 34
-                  versionCode = 2
-                  versionName = "2.0"
+                  versionCode = 3
+                  versionName = "3.0"
               }
               compileOptions {
                   sourceCompatibility = JavaVersion.VERSION_17
@@ -145,7 +145,7 @@ jobs:
               <TextView
                   android:layout_width="wrap_content"
                   android:layout_height="wrap_content"
-                  android:text="⚡ AI Vision Terminal"
+                  android:text="AI Vision Terminal"
                   android:textColor="#38BDF8"
                   android:textSize="24sp"
                   android:textStyle="bold" />
@@ -172,7 +172,7 @@ jobs:
                   android:layout_height="54dp"
                   android:layout_marginTop="12dp"
                   android:backgroundTint="#10B981"
-                  android:text="2. تشغيل HUD والتقاط الشاشة 🚀"
+                  android:text="2. تشغيل HUD والتقاط الشاشة"
                   android:textColor="#FFFFFF"
                   android:textStyle="bold" />
               <Button
@@ -190,7 +190,7 @@ jobs:
           <?xml version="1.0" encoding="utf-8"?>
           <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
               android:id="@+id/hudRoot"
-              android:layout_width="330dp"
+              android:layout_width="336dp"
               android:layout_height="wrap_content"
               android:background="@drawable/bg_hud_card"
               android:orientation="vertical"
@@ -211,11 +211,10 @@ jobs:
                       android:layout_width="0dp"
                       android:layout_height="wrap_content"
                       android:layout_weight="1"
-                      android:text="⚡ AI Vision Terminal"
+                      android:text="AI Vision Terminal"
                       android:textColor="#38BDF8"
                       android:textSize="13sp"
-                      android:textStyle="bold"
-                      android:letterSpacing="0.05" />
+                      android:textStyle="bold" />
                   <TextView
                       android:id="@+id/tvPair"
                       android:layout_width="wrap_content"
@@ -225,7 +224,7 @@ jobs:
                       android:paddingEnd="8dp"
                       android:paddingTop="2dp"
                       android:paddingBottom="2dp"
-                      android:text="XAUUSD"
+                      android:text="CHART"
                       android:textColor="#E2E8F0"
                       android:textSize="9sp"
                       android:textStyle="bold"
@@ -265,12 +264,12 @@ jobs:
                           <TextView
                               android:id="@+id/tvSignalPill"
                               android:layout_width="match_parent"
-                              android:layout_height="48dp"
+                              android:layout_height="46dp"
                               android:background="@drawable/bg_pill_wait"
                               android:gravity="center"
                               android:text="⏳ WAIT"
                               android:textColor="#FFFFFF"
-                              android:textSize="16sp"
+                              android:textSize="15sp"
                               android:textStyle="bold" />
                           <ProgressBar
                               android:id="@+id/progressScore"
@@ -281,7 +280,7 @@ jobs:
                               android:progressTint="#22D3EE"
                               android:progressBackgroundTint="#334155"
                               android:max="100"
-                              android:progress="0" />
+                              android:progress="50" />
                           <LinearLayout
                               android:layout_width="match_parent"
                               android:layout_height="wrap_content"
@@ -306,8 +305,8 @@ jobs:
                           </LinearLayout>
                       </LinearLayout>
                       <FrameLayout
-                          android:layout_width="70dp"
-                          android:layout_height="70dp"
+                          android:layout_width="68dp"
+                          android:layout_height="68dp"
                           android:layout_marginStart="10dp"
                           android:background="@drawable/bg_score_ring">
                           <LinearLayout
@@ -319,17 +318,16 @@ jobs:
                                   android:id="@+id/tvScore"
                                   android:layout_width="wrap_content"
                                   android:layout_height="wrap_content"
-                                  android:text="0"
+                                  android:text="50"
                                   android:textColor="#FFFFFF"
-                                  android:textSize="24sp"
+                                  android:textSize="22sp"
                                   android:textStyle="bold" />
                               <TextView
                                   android:layout_width="wrap_content"
                                   android:layout_height="wrap_content"
                                   android:text="SCORE"
                                   android:textColor="#64748B"
-                                  android:textSize="8sp"
-                                  android:letterSpacing="0.15" />
+                                  android:textSize="8sp" />
                           </LinearLayout>
                       </FrameLayout>
                   </LinearLayout>
@@ -407,7 +405,7 @@ jobs:
                           <TextView
                               android:layout_width="wrap_content"
                               android:layout_height="wrap_content"
-                              android:text="الشموع المكتشفة"
+                              android:text="الشموع المنفصلة"
                               android:textColor="#94A3B8"
                               android:textSize="9sp" />
                           <TextView
@@ -431,7 +429,7 @@ jobs:
                           <TextView
                               android:layout_width="wrap_content"
                               android:layout_height="wrap_content"
-                              android:text="حالة السوق Regime"
+                              android:text="حالة السوق والنمط"
                               android:textColor="#94A3B8"
                               android:textSize="9sp" />
                           <TextView
@@ -441,7 +439,7 @@ jobs:
                               android:layout_marginTop="2dp"
                               android:text="---"
                               android:textColor="#FBBF24"
-                              android:textSize="12sp"
+                              android:textSize="11sp"
                               android:textStyle="bold" />
                       </LinearLayout>
                   </LinearLayout>
@@ -453,7 +451,7 @@ jobs:
                       android:gravity="center"
                       android:background="@drawable/bg_tile_dark"
                       android:padding="6dp"
-                      android:text="MOM: -- | ZONES: --"
+                      android:text="MOM: -- | POS: -- | SLP: --"
                       android:textColor="#94A3B8"
                       android:textSize="10sp"
                       android:fontFamily="monospace" />
@@ -473,7 +471,37 @@ jobs:
                   <LinearLayout
                       android:layout_width="match_parent"
                       android:layout_height="wrap_content"
-                      android:layout_marginTop="10dp"
+                      android:layout_marginTop="8dp"
+                      android:orientation="horizontal">
+                      <TextView
+                          android:id="@+id/btnAutoScan"
+                          android:layout_width="0dp"
+                          android:layout_height="32dp"
+                          android:layout_weight="1"
+                          android:background="@drawable/bg_tile"
+                          android:gravity="center"
+                          android:text="تلقائي: OFF"
+                          android:textColor="#CBD5E1"
+                          android:textSize="10sp"
+                          android:textStyle="bold"
+                          android:layout_marginEnd="4dp" />
+                      <TextView
+                          android:id="@+id/btnTtsToggle"
+                          android:layout_width="0dp"
+                          android:layout_height="32dp"
+                          android:layout_weight="1"
+                          android:background="@drawable/bg_tile"
+                          android:gravity="center"
+                          android:text="صوت: ON"
+                          android:textColor="#CBD5E1"
+                          android:textSize="10sp"
+                          android:textStyle="bold"
+                          android:layout_marginStart="4dp" />
+                  </LinearLayout>
+                  <LinearLayout
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:layout_marginTop="8dp"
                       android:orientation="horizontal">
                       <TextView
                           android:id="@+id/btnScanChart"
@@ -507,7 +535,7 @@ jobs:
                       android:layout_marginTop="6dp"
                       android:gravity="center"
                       android:text="آخر مسح: —"
-                      android:textColor="#475569"
+                      android:textColor="#64748B"
                       android:textSize="9sp" />
               </LinearLayout>
           </LinearLayout>
@@ -632,6 +660,7 @@ jobs:
           import androidx.core.content.ContextCompat
 
           class MainActivity : AppCompatActivity() {
+
               private lateinit var tvStatus: TextView
 
               private val screenCaptureLauncher =
@@ -646,7 +675,7 @@ jobs:
                           } else {
                               startService(serviceIntent)
                           }
-                          tvStatus.text = "الحالة: النافذة العائمة تعمل الآن ✅"
+                          tvStatus.text = "الحالة: النافذة العائمة تعمل بدقة كاملة ✅"
                       } else {
                           Toast.makeText(this, "تم رفض إذن التقاط الشاشة", Toast.LENGTH_SHORT).show()
                       }
@@ -697,6 +726,603 @@ jobs:
           }
           EOF
 
+          cat << 'EOF' > app/src/main/java/com/aivision/terminal/PriceAxisCalibrator.kt
+          package com.aivision.terminal
+
+          import android.graphics.Bitmap
+          import com.google.android.gms.tasks.Tasks
+          import com.google.mlkit.vision.common.InputImage
+          import com.google.mlkit.vision.text.TextRecognition
+          import com.google.mlkit.vision.text.latin.TextRecognizerOptions
+          import java.util.Locale
+          import java.util.concurrent.TimeUnit
+          import kotlin.math.abs
+
+          data class PriceTick(
+              val y: Float,
+              val value: Double,
+              val isCurrent: Boolean = false
+          )
+
+          data class AxisCalibration(
+              val slope: Double,
+              val intercept: Double,
+              val minPrice: Double,
+              val maxPrice: Double,
+              val decimals: Int,
+              val currentPrice: Double?,
+              val inlierCount: Int
+          ) {
+              fun yToPrice(y: Float): Double = slope * y.toDouble() + intercept
+              fun formatPrice(price: Double): String = String.format(Locale.US, "%.${decimals}f", price)
+          }
+
+          data class OcrChartMetadata(
+              val pair: String?,
+              val timeframe: String?,
+              val calibration: AxisCalibration?
+          )
+
+          object PriceAxisCalibrator {
+
+              private val PAIR_REGEX = Regex(
+                  "([A-Z]{3}/[A-Z]{3}(?:[\\s_-]?OTC)?|[A-Z]{6}(?:[\\s_-]?OTC)?|XAUUSD|XAGUSD|BTCUSD|ETHUSD|US30|NAS100|SPX500)"
+              )
+              private val TF_REGEX = Regex("\\b(M1|M5|M15|M30|H1|H4|D1|1M|5M|15M|30M|1H)\\b")
+              private val PRICE_REGEX = Regex("\\d{1,6}(?:\\.\\d{1,5})?")
+
+              fun extractMetadataAndCalibrate(fullBmp: Bitmap): OcrChartMetadata {
+                  return try {
+                      val recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
+
+                      val topStart = (fullBmp.height * 0.05).toInt()
+                      val headerH = (fullBmp.height * 0.22).toInt().coerceAtLeast(1)
+                      val headerBmp = Bitmap.createBitmap(fullBmp, 0, topStart, fullBmp.width, headerH)
+                      val headerRes = Tasks.await(
+                          recognizer.process(InputImage.fromBitmap(headerBmp, 0)),
+                          1200,
+                          TimeUnit.MILLISECONDS
+                      )
+                      headerBmp.recycle()
+
+                      val headerText = headerRes?.text.orEmpty()
+                          .replace("\n", " ")
+                          .uppercase(Locale.US)
+                      val pair = PAIR_REGEX.find(headerText)?.value?.replace(Regex("\\s+"), " ")?.trim()
+
+                      val tfTop = (fullBmp.height * 0.12).toInt()
+                      val tfHeight = (fullBmp.height * 0.65).toInt().coerceAtLeast(1)
+                      val tfBmp = Bitmap.createBitmap(
+                          fullBmp,
+                          (fullBmp.width * 0.65).toInt(),
+                          tfTop,
+                          (fullBmp.width * 0.25).toInt().coerceAtLeast(1),
+                          tfHeight
+                      )
+                      val tfRes = Tasks.await(
+                          recognizer.process(InputImage.fromBitmap(tfBmp, 0)),
+                          800,
+                          TimeUnit.MILLISECONDS
+                      )
+                      tfBmp.recycle()
+
+                      val combinedTfText = headerText + " " + tfRes?.text.orEmpty().uppercase(Locale.US)
+                      val timeframe = TF_REGEX.find(combinedTfText)?.value
+
+                      val axisLeft = (fullBmp.width * 0.80).toInt()
+                      val axisTop = (fullBmp.height * 0.11).toInt()
+                      val axisW = (fullBmp.width - axisLeft).coerceAtLeast(1)
+                      val axisH = (fullBmp.height * 0.67).toInt().coerceAtMost(fullBmp.height - axisTop).coerceAtLeast(1)
+
+                      val axisBmp = Bitmap.createBitmap(fullBmp, axisLeft, axisTop, axisW, axisH)
+                      val axisRes = Tasks.await(
+                          recognizer.process(InputImage.fromBitmap(axisBmp, 0)),
+                          1200,
+                          TimeUnit.MILLISECONDS
+                      )
+                      axisBmp.recycle()
+
+                      val rawTicks = mutableListOf<PriceTick>()
+                      axisRes?.textBlocks?.forEach { block ->
+                          block.lines.forEach { line ->
+                              val box = line.boundingBox ?: return@forEach
+                              val cleanText = line.text.trim().replace(",", ".")
+                              if (cleanText.contains(":")) return@forEach
+                              val match = PRICE_REGEX.find(cleanText) ?: return@forEach
+                              val value = match.value.toDoubleOrNull() ?: return@forEach
+                              if (value <= 0.0001) return@forEach
+                              val globalY = axisTop + box.exactCenterY()
+                              rawTicks.add(PriceTick(y = globalY, value = value))
+                          }
+                      }
+
+                      val calibration = fitMonotonicCalibration(rawTicks)
+                      OcrChartMetadata(pair = pair, timeframe = timeframe, calibration = calibration)
+                  } catch (_: Exception) {
+                      OcrChartMetadata(null, null, null)
+                  }
+              }
+
+              fun fitMonotonicCalibration(rawTicks: List<PriceTick>): AxisCalibration? {
+                  val sorted = rawTicks.sortedBy { it.y }
+                  if (sorted.size < 2) return null
+
+                  var bestCluster = emptyList<PriceTick>()
+                  for (anchor in sorted) {
+                      val cluster = sorted.filter { it.value >= anchor.value * 0.78 && it.value <= anchor.value * 1.25 }
+                      if (cluster.size > bestCluster.size) {
+                          bestCluster = cluster
+                      }
+                  }
+                  if (bestCluster.size < 2) return null
+
+                  val slopes = mutableListOf<Double>()
+                  for (i in bestCluster.indices) {
+                      for (j in i + 1 until bestCluster.size) {
+                          val dy = (bestCluster[j].y - bestCluster[i].y).toDouble()
+                          val dp = bestCluster[j].value - bestCluster[i].value
+                          if (dy > 14.0 && dp < -1e-6) {
+                              slopes.add(dp / dy)
+                          }
+                      }
+                  }
+                  if (slopes.isEmpty()) return null
+                  slopes.sort()
+                  val medianSlope = slopes[slopes.size / 2]
+
+                  val inliers = linkedSetOf<PriceTick>()
+                  for (i in bestCluster.indices) {
+                      for (j in i + 1 until bestCluster.size) {
+                          val dy = (bestCluster[j].y - bestCluster[i].y).toDouble()
+                          val dp = bestCluster[j].value - bestCluster[i].value
+                          if (dy > 14.0 && dp < -1e-6) {
+                              val s = dp / dy
+                              if (abs(s - medianSlope) <= abs(medianSlope) * 0.35) {
+                                  inliers.add(bestCluster[i])
+                                  inliers.add(bestCluster[j])
+                              }
+                          }
+                      }
+                  }
+
+                  val clean = inliers.sortedBy { it.y }
+                  if (clean.size < 2) return null
+
+                  val n = clean.size.toDouble()
+                  var sumY = 0.0
+                  var sumP = 0.0
+                  var sumYY = 0.0
+                  var sumYP = 0.0
+                  for (t in clean) {
+                      val y = t.y.toDouble()
+                      sumY += y
+                      sumP += t.value
+                      sumYY += y * y
+                      sumYP += y * t.value
+                  }
+                  val denom = n * sumYY - sumY * sumY
+                  if (abs(denom) < 1e-9) return null
+
+                  val slope = (n * sumYP - sumY * sumP) / denom
+                  if (slope >= 0.0) return null
+                  val intercept = (sumP - slope * sumY) / n
+
+                  val prices = clean.map { it.value }
+                  val maxVal = prices.maxOrNull() ?: 10.0
+                  val decimals = when {
+                      maxVal < 5.0 -> 5
+                      maxVal < 200.0 -> 3
+                      else -> 2
+                  }
+
+                  return AxisCalibration(
+                      slope = slope,
+                      intercept = intercept,
+                      minPrice = prices.minOrNull() ?: 0.0,
+                      maxPrice = maxVal,
+                      decimals = decimals,
+                      currentPrice = null,
+                      inlierCount = clean.size
+                  )
+              }
+          }
+          EOF
+
+          cat << 'EOF' > app/src/main/java/com/aivision/terminal/CandleSegmenter.kt
+          package com.aivision.terminal
+
+          import android.graphics.Bitmap
+          import kotlin.math.max
+          import kotlin.math.min
+
+          data class ColumnSample(
+              val x: Int,
+              val greenCount: Int,
+              val redCount: Int,
+              val minY: Int,
+              val maxY: Int,
+              val bodyMinY: Int,
+              val bodyMaxY: Int
+          )
+
+          data class SegmentedCandle(
+              val index: Int,
+              val xCenter: Int,
+              val topY: Int,
+              val bottomY: Int,
+              val bodyTopY: Int,
+              val bodyBottomY: Int,
+              val isBullish: Boolean,
+              val totalHeight: Int,
+              val bodyHeight: Int,
+              val upperWickRatio: Float,
+              val lowerWickRatio: Float
+          ) {
+              val closeY: Int get() = if (isBullish) bodyTopY else bodyBottomY
+          }
+
+          object CandleSegmenter {
+
+              private fun isGreen(r: Int, g: Int, b: Int): Boolean = g > r + 24 && g > b + 18 && g > 85
+              private fun isRed(r: Int, g: Int, b: Int): Boolean = r > g + 24 && r > b + 18 && r > 95
+
+              fun extractCandles(chartBmp: Bitmap, globalTopOffset: Int, globalLeftOffset: Int): List<SegmentedCandle> {
+                  val w = chartBmp.width
+                  val h = chartBmp.height
+                  val pixels = IntArray(w * h)
+                  chartBmp.getPixels(pixels, 0, w, 0, 0, w, h)
+
+                  val stepX = 2
+                  val stepY = 2
+                  val activeColumns = mutableListOf<ColumnSample>()
+
+                  for (x in 0 until w step stepX) {
+                      var gCount = 0
+                      var rCount = 0
+                      var minY = h
+                      var maxY = 0
+                      val ys = ArrayList<Int>(32)
+
+                      for (y in 0 until h step stepY) {
+                          val c = pixels[y * w + x]
+                          val r = (c shr 16) and 0xFF
+                          val g = (c shr 8) and 0xFF
+                          val b = c and 0xFF
+                          when {
+                              isGreen(r, g, b) -> {
+                                  gCount++
+                                  if (y < minY) minY = y
+                                  if (y > maxY) maxY = y
+                                  ys.add(y)
+                              }
+                              isRed(r, g, b) -> {
+                                  rCount++
+                                  if (y < minY) minY = y
+                                  if (y > maxY) maxY = y
+                                  ys.add(y)
+                              }
+                          }
+                      }
+
+                      if (gCount + rCount >= 3 && ys.isNotEmpty()) {
+                          val bMin = ys[(ys.size * 0.15).toInt().coerceIn(0, ys.lastIndex)]
+                          val bMax = ys[(ys.size * 0.85).toInt().coerceIn(0, ys.lastIndex)]
+                          activeColumns.add(
+                              ColumnSample(
+                                  x = globalLeftOffset + x,
+                                  greenCount = gCount,
+                                  redCount = rCount,
+                                  minY = globalTopOffset + minY,
+                                  maxY = globalTopOffset + maxY,
+                                  bodyMinY = globalTopOffset + bMin,
+                                  bodyMaxY = globalTopOffset + bMax
+                              )
+                          )
+                      }
+                  }
+
+                  if (activeColumns.isEmpty()) return emptyList()
+
+                  val maxGap = stepX * 2
+                  val maxCandleWidth = max(24, (w * 0.055).toInt())
+                  val groups = mutableListOf<MutableList<ColumnSample>>()
+                  var current = mutableListOf(activeColumns[0])
+
+                  for (i in 1 until activeColumns.size) {
+                      val prev = current.last()
+                      val curr = activeColumns[i]
+                      val samePolarity = (curr.greenCount >= curr.redCount) == (prev.greenCount >= prev.redCount)
+                      if (curr.x - prev.x <= maxGap && samePolarity) {
+                          current.add(curr)
+                      } else {
+                          groups.add(current)
+                          current = mutableListOf(curr)
+                      }
+                  }
+                  groups.add(current)
+
+                  val candles = mutableListOf<SegmentedCandle>()
+                  for (g in groups) {
+                      val width = g.last().x - g.first().x + stepX
+                      if (width > maxCandleWidth) continue
+
+                      var totalG = 0
+                      var totalR = 0
+                      var topY = Int.MAX_VALUE
+                      var bottomY = 0
+                      val bodyMins = ArrayList<Int>(g.size)
+                      val bodyMaxs = ArrayList<Int>(g.size)
+
+                      for (col in g) {
+                          totalG += col.greenCount
+                          totalR += col.redCount
+                          topY = min(topY, col.minY)
+                          bottomY = max(bottomY, col.maxY)
+                          bodyMins.add(col.bodyMinY)
+                          bodyMaxs.add(col.bodyMaxY)
+                      }
+
+                      val totalHeight = max(1, bottomY - topY)
+                      if (totalHeight < 6) continue
+
+                      bodyMins.sort()
+                      bodyMaxs.sort()
+                      val rawBodyTop = bodyMins[(bodyMins.size * 0.35).toInt().coerceIn(0, bodyMins.lastIndex)]
+                      val rawBodyBot = bodyMaxs[(bodyMaxs.size * 0.65).toInt().coerceIn(0, bodyMaxs.lastIndex)]
+                      val cleanBodyTop = max(topY, min(rawBodyTop, rawBodyBot))
+                      val cleanBodyBot = min(bottomY, max(rawBodyTop, rawBodyBot))
+                      val bodyHeight = max(1, cleanBodyBot - cleanBodyTop)
+
+                      val upperWick = max(0, cleanBodyTop - topY).toFloat()
+                      val lowerWick = max(0, bottomY - cleanBodyBot).toFloat()
+
+                      candles.add(
+                          SegmentedCandle(
+                              index = candles.size,
+                              xCenter = (g.first().x + g.last().x) / 2,
+                              topY = topY,
+                              bottomY = bottomY,
+                              bodyTopY = cleanBodyTop,
+                              bodyBottomY = cleanBodyBot,
+                              isBullish = totalG >= totalR,
+                              totalHeight = totalHeight,
+                              bodyHeight = bodyHeight,
+                              upperWickRatio = upperWick / totalHeight.toFloat(),
+                              lowerWickRatio = lowerWick / totalHeight.toFloat()
+                          )
+                      )
+                  }
+                  return candles
+              }
+          }
+          EOF
+
+          cat << 'EOF' > app/src/main/java/com/aivision/terminal/ChartAnalyzer.kt
+          package com.aivision.terminal
+
+          import android.content.Context
+          import android.graphics.Bitmap
+          import kotlin.math.abs
+          import kotlin.math.max
+          import kotlin.math.roundToInt
+
+          object ChartAnalyzer {
+
+              data class Result(
+                  val signalText: String,
+                  val signalBackground: Int,
+                  val score: Int,
+                  val bullishCandles: Int,
+                  val bearishCandles: Int,
+                  val supportText: String,
+                  val resistanceText: String,
+                  val regimeText: String,
+                  val trendText: String,
+                  val patternText: String,
+                  val pair: String,
+                  val timeframe: String,
+                  val breakdown: String,
+                  val conflict: String?
+              )
+
+              fun analyze(
+                  ctx: Context,
+                  fullBmp: Bitmap,
+                  chartBmp: Bitmap,
+                  cropLeft: Int,
+                  cropTop: Int
+              ): Result {
+                  val ocr = PriceAxisCalibrator.extractMetadataAndCalibrate(fullBmp)
+                  val candles = CandleSegmenter.extractCandles(chartBmp, cropTop, cropLeft)
+
+                  if (candles.size < 3) {
+                      return Result(
+                          signalText = "⏳ WAIT",
+                          signalBackground = R.drawable.bg_pill_wait,
+                          score = 50,
+                          bullishCandles = candles.count { it.isBullish },
+                          bearishCandles = candles.count { !it.isBullish },
+                          supportText = "---",
+                          resistanceText = "---",
+                          regimeText = "بيانات غير كافية",
+                          trendText = "—",
+                          patternText = "—",
+                          pair = ocr.pair ?: "CHART",
+                          timeframe = ocr.timeframe ?: "M1",
+                          breakdown = "MOM: -- | POS: -- | SLOPE: --",
+                          conflict = "لم يتم رصد عدد كافٍ من الشموع داخل منطقة الشارت"
+                      )
+                  }
+
+                  val bullCount = candles.count { it.isBullish }
+                  val bearCount = candles.size - bullCount
+                  val overallBullRatio = bullCount.toFloat() / candles.size.toFloat()
+
+                  val recent = candles.takeLast(6)
+                  var bullWeight = 0.0
+                  var totalWeight = 0.0
+                  val chartH = chartBmp.height.coerceAtLeast(1)
+                  recent.forEachIndexed { idx, c ->
+                      val recency = 1.0 + idx * 0.42
+                      val sizeW = (c.bodyHeight.toDouble() / (chartH * 0.06)).coerceIn(0.6, 2.2)
+                      val w = recency * sizeW
+                      totalWeight += w
+                      if (c.isBullish) bullWeight += w
+                  }
+                  val recentBullRatio = if (totalWeight > 0.0) (bullWeight / totalWeight).toFloat() else 0.5f
+
+                  val n = candles.size.toDouble()
+                  var sumX = 0.0
+                  var sumY = 0.0
+                  var sumXX = 0.0
+                  var sumXY = 0.0
+                  candles.forEachIndexed { i, c ->
+                      val x = i.toDouble()
+                      val y = c.closeY.toDouble()
+                      sumX += x
+                      sumY += y
+                      sumXX += x * x
+                      sumXY += x * y
+                  }
+                  val denom = max(1e-6, n * sumXX - sumX * sumX)
+                  val pixelSlope = (n * sumXY - sumX * sumY) / denom
+                  val clampedSlope = (-pixelSlope / max(1.0, chartH * 0.035)).coerceIn(-1.0, 1.0)
+
+                  val globalTopY = candles.minOf { it.topY }
+                  val globalBotY = candles.maxOf { it.bottomY }
+                  val spanY = max(1, globalBotY - globalTopY)
+                  val last = candles.last()
+                  val prev = candles[candles.size - 2]
+
+                  val swingHighs = mutableListOf<Int>()
+                  val swingLows = mutableListOf<Int>()
+                  for (i in 1 until candles.size - 1) {
+                      if (candles[i].topY <= candles[i - 1].topY && candles[i].topY <= candles[i + 1].topY) {
+                          swingHighs.add(candles[i].topY)
+                      }
+                      if (candles[i].bottomY >= candles[i - 1].bottomY && candles[i].bottomY >= candles[i + 1].bottomY) {
+                          swingLows.add(candles[i].bottomY)
+                      }
+                  }
+                  val tol = spanY * 0.08
+                  val resY = clusterLevels(swingHighs, tol).firstOrNull { it <= last.closeY + spanY * 0.05 }
+                      ?: globalTopY.toDouble()
+                  val supY = clusterLevels(swingLows, tol).firstOrNull { it >= last.closeY - spanY * 0.05 }
+                      ?: globalBotY.toDouble()
+
+                  val pricePos = (1f - (last.closeY - globalTopY).toFloat() / spanY.toFloat()).coerceIn(0f, 1f)
+
+                  var patternPts = 0
+                  var patternLabel = "حركة طبيعية"
+                  val last3 = candles.takeLast(3)
+                  when {
+                      last.isBullish && !prev.isBullish && last.bodyHeight > prev.bodyHeight * 1.15 -> {
+                          patternPts = 10
+                          patternLabel = "ابتلاع شرائي"
+                      }
+                      !last.isBullish && prev.isBullish && last.bodyHeight > prev.bodyHeight * 1.15 -> {
+                          patternPts = -10
+                          patternLabel = "ابتلاع بيعي"
+                      }
+                      last.lowerWickRatio >= 0.48f && pricePos < 0.35f -> {
+                          patternPts = 9
+                          patternLabel = "رفض صاعد (Pin Bar)"
+                      }
+                      last.upperWickRatio >= 0.48f && pricePos > 0.65f -> {
+                          patternPts = -9
+                          patternLabel = "رفض هابط (Shooting Star)"
+                      }
+                      last3.size == 3 && last3.all { it.isBullish } -> {
+                          patternPts = 7
+                          patternLabel = "3 شموع صاعدة"
+                      }
+                      last3.size == 3 && last3.all { !it.isBullish } -> {
+                          patternPts = -7
+                          patternLabel = "3 شموع هابطة"
+                      }
+                  }
+
+                  val slopePts = (clampedSlope * 18.0).roundToInt()
+                  val momPts = ((recentBullRatio - 0.5f) * 2f * 22f).roundToInt()
+                  val overallPts = ((overallBullRatio - 0.5f) * 2f * 8f).roundToInt()
+                  val zonePts = when {
+                      pricePos <= 0.22f && recentBullRatio >= 0.52f -> 6
+                      pricePos >= 0.78f && recentBullRatio <= 0.48f -> -6
+                      pricePos >= 0.90f && recentBullRatio > 0.60f -> -5
+                      pricePos <= 0.10f && recentBullRatio < 0.40f -> 5
+                      else -> 0
+                  }
+
+                  val score = (50 + slopePts + momPts + overallPts + patternPts + zonePts).coerceIn(0, 100)
+
+                  val (signalText, bg) = when {
+                      score >= 72 -> "🚀 STRONG BUY" to R.drawable.bg_pill_buy
+                      score >= 60 -> "✅ BUY" to R.drawable.bg_pill_buy
+                      score <= 28 -> "🔻 STRONG SELL" to R.drawable.bg_pill_sell
+                      score <= 40 -> "❌ SELL" to R.drawable.bg_pill_sell
+                      else -> "⏳ WAIT" to R.drawable.bg_pill_wait
+                  }
+
+                  val trend = when {
+                      clampedSlope > 0.18 -> "صاعد 🔼"
+                      clampedSlope < -0.18 -> "هابط 🔽"
+                      else -> "عرضي ⏸"
+                  }
+                  val regime = when {
+                      recentBullRatio > 0.64f && clampedSlope > 0.15 -> "صعود زخم قوي 📈"
+                      recentBullRatio > 0.55f -> "زخم صاعد ↗"
+                      recentBullRatio < 0.36f && clampedSlope < -0.15 -> "هبوط زخم قوي 📉"
+                      recentBullRatio < 0.45f -> "ضغط بيعي ↘"
+                      else -> "تذبذب عرضي ➡"
+                  }
+
+                  val conflict = when {
+                      clampedSlope > 0.25 && recentBullRatio < 0.38f -> "تعارض: الاتجاه صاعد لكن الشموع الأخيرة هابطة"
+                      clampedSlope < -0.25 && recentBullRatio > 0.62f -> "تعارض: الاتجاه هابط مع ارتداد صاعد حالي"
+                      pricePos > 0.86f && score >= 60 -> "تنبيه: السعر قريب جداً من المقاومة"
+                      pricePos < 0.14f && score <= 40 -> "تنبيه: السعر قريب جداً من الدعم"
+                      else -> null
+                  }
+
+                  val cal = ocr.calibration
+                  val supText = cal?.formatPrice(cal.yToPrice(supY.toFloat())) ?: "دعم مرئي"
+                  val resText = cal?.formatPrice(cal.yToPrice(resY.toFloat())) ?: "مقاومة مرئية"
+                  val breakdown = "MOM: ${(recentBullRatio * 100).toInt()}% | POS: ${(pricePos * 100).toInt()}% | SLP: ${(clampedSlope * 100).toInt()}%"
+
+                  return Result(
+                      signalText = signalText,
+                      signalBackground = bg,
+                      score = score,
+                      bullishCandles = bullCount,
+                      bearishCandles = bearCount,
+                      supportText = supText,
+                      resistanceText = resText,
+                      regimeText = regime,
+                      trendText = trend,
+                      patternText = patternLabel,
+                      pair = ocr.pair ?: "CHART",
+                      timeframe = ocr.timeframe ?: "M1",
+                      breakdown = breakdown,
+                      conflict = conflict
+                  )
+              }
+
+              private fun clusterLevels(ys: List<Int>, tol: Double): List<Double> {
+                  if (ys.isEmpty()) return emptyList()
+                  val sorted = ys.sorted()
+                  val clusters = mutableListOf(mutableListOf(sorted.first()))
+                  for (i in 1 until sorted.size) {
+                      val last = clusters.last()
+                      val avg = last.average()
+                      if (abs(sorted[i] - avg) <= tol) last.add(sorted[i])
+                      else clusters.add(mutableListOf(sorted[i]))
+                  }
+                  clusters.sortByDescending { it.size }
+                  return clusters.map { it.average() }
+              }
+          }
+          EOF
+
           cat << 'EOF' > app/src/main/java/com/aivision/terminal/OverlayService.kt
           package com.aivision.terminal
 
@@ -706,7 +1332,6 @@ jobs:
           import android.app.NotificationManager
           import android.app.PendingIntent
           import android.app.Service
-          import android.content.Context
           import android.content.Intent
           import android.content.pm.ServiceInfo
           import android.graphics.Bitmap
@@ -733,19 +1358,13 @@ jobs:
           import android.widget.TextView
           import android.widget.Toast
           import androidx.core.app.NotificationCompat
-          import com.google.android.gms.tasks.Tasks
-          import com.google.mlkit.vision.common.InputImage
-          import com.google.mlkit.vision.text.TextRecognition
-          import com.google.mlkit.vision.text.latin.TextRecognizerOptions
           import java.text.SimpleDateFormat
           import java.util.Date
           import java.util.Locale
-          import java.util.concurrent.TimeUnit
           import java.util.concurrent.atomic.AtomicBoolean
-          import kotlin.math.max
-          import kotlin.math.min
 
           class OverlayService : Service() {
+
               companion object {
                   const val CHANNEL_ID = "ai_vision_channel"
                   const val NOTIF_ID = 1001
@@ -771,6 +1390,8 @@ jobs:
               private lateinit var tvUpdated: TextView
               private lateinit var viewPulse: View
               private lateinit var tvPair: TextView
+              private lateinit var btnAutoScan: TextView
+              private lateinit var btnTtsToggle: TextView
 
               private var mediaProjection: MediaProjection? = null
               private var virtualDisplay: VirtualDisplay? = null
@@ -783,15 +1404,28 @@ jobs:
               private lateinit var workerThread: HandlerThread
               private lateinit var workerHandler: Handler
               private val isScanning = AtomicBoolean(false)
-              private val timeFormat = SimpleDateFormat("HH:mm:ss", Locale.getDefault())
+              private val timeFormat = SimpleDateFormat("HH:mm:ss", Locale.US)
 
               private var tts: TextToSpeech? = null
+              private var ttsEnabled = true
+              private var autoScanEnabled = false
               private var signalLockUntil = 0L
               private var lastLockedSignal = "WAIT"
+
+              private val autoScanRunnable = object : Runnable {
+                  override fun run() {
+                      if (autoScanEnabled) {
+                          triggerScan(fullScreen = false)
+                          mainHandler.postDelayed(this, 4000L)
+                      }
+                  }
+              }
 
               private val projectionCallback = object : MediaProjection.Callback() {
                   override fun onStop() {
                       mainHandler.post {
+                          autoScanEnabled = false
+                          mainHandler.removeCallbacks(autoScanRunnable)
                           releaseCaptureResources()
                           toast("توقفت جلسة التقاط الشاشة")
                       }
@@ -834,6 +1468,8 @@ jobs:
               }
 
               override fun onDestroy() {
+                  autoScanEnabled = false
+                  mainHandler.removeCallbacks(autoScanRunnable)
                   releaseCaptureResources()
                   workerThread.quitSafely()
                   if (::hudView.isInitialized) {
@@ -854,8 +1490,8 @@ jobs:
               private fun buildNotification(): Notification {
                   val pi = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
                   return NotificationCompat.Builder(this, CHANNEL_ID)
-                      .setContentTitle("⚡ AI Vision Terminal")
-                      .setContentText("النافذة العائمة نشطة — جاهزة للمسح")
+                      .setContentTitle("AI Vision Terminal")
+                      .setContentText("النافذة العائمة نشطة — جاهزة للمسح الدقيق")
                       .setSmallIcon(android.R.drawable.ic_menu_view)
                       .setContentIntent(pi)
                       .setOngoing(true)
@@ -870,7 +1506,7 @@ jobs:
                       WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
                   else WindowManager.LayoutParams.TYPE_PHONE
                   params = WindowManager.LayoutParams(
-                      dpToPx(330),
+                      dpToPx(336),
                       WindowManager.LayoutParams.WRAP_CONTENT,
                       type,
                       WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
@@ -927,12 +1563,29 @@ jobs:
                   tvUpdated = hudView.findViewById(R.id.tvUpdated)
                   viewPulse = hudView.findViewById(R.id.viewPulse)
                   tvPair = hudView.findViewById(R.id.tvPair)
+                  btnAutoScan = hudView.findViewById(R.id.btnAutoScan)
+                  btnTtsToggle = hudView.findViewById(R.id.btnTtsToggle)
+
                   hudView.findViewById<View>(R.id.btnClose).setOnClickListener { stopSelf() }
                   hudView.findViewById<View>(R.id.btnMin).setOnClickListener {
                       hudBody.visibility = if (hudBody.visibility == View.VISIBLE) View.GONE else View.VISIBLE
                   }
                   hudView.findViewById<View>(R.id.btnScanScreen).setOnClickListener { triggerScan(fullScreen = true) }
                   hudView.findViewById<View>(R.id.btnScanChart).setOnClickListener { triggerScan(fullScreen = false) }
+                  btnAutoScan.setOnClickListener {
+                      autoScanEnabled = !autoScanEnabled
+                      mainHandler.removeCallbacks(autoScanRunnable)
+                      if (autoScanEnabled) {
+                          btnAutoScan.text = "تلقائي: ON"
+                          mainHandler.post(autoScanRunnable)
+                      } else {
+                          btnAutoScan.text = "تلقائي: OFF"
+                      }
+                  }
+                  btnTtsToggle.setOnClickListener {
+                      ttsEnabled = !ttsEnabled
+                      btnTtsToggle.text = if (ttsEnabled) "صوت: ON" else "صوت: OFF"
+                  }
               }
 
               @SuppressLint("WrongConstant")
@@ -987,9 +1640,15 @@ jobs:
                               toast("تعذر التقاط إطار جديد")
                               return@post
                           }
-                          val targetBmp = if (fullScreen) rawBitmap else cropChartRegion(rawBitmap)
-                          val result = ChartAnalyzer.analyze(this, rawBitmap, targetBmp)
-                          if (targetBmp !== rawBitmap) targetBmp.recycle()
+                          val cropLeft = if (fullScreen) 0 else (rawBitmap.width * 0.02).toInt()
+                          val cropTop = if (fullScreen) (rawBitmap.height * 0.10).toInt() else (rawBitmap.height * 0.22).toInt()
+                          val cropW = if (fullScreen) (rawBitmap.width * 0.82).toInt() else (rawBitmap.width * 0.78).toInt()
+                          val cropH = if (fullScreen) (rawBitmap.height * 0.76).toInt() else (rawBitmap.height * 0.56).toInt()
+                          val safeW = cropW.coerceAtMost(rawBitmap.width - cropLeft).coerceAtLeast(1)
+                          val safeH = cropH.coerceAtMost(rawBitmap.height - cropTop).coerceAtLeast(1)
+                          val targetBmp = Bitmap.createBitmap(rawBitmap, cropLeft, cropTop, safeW, safeH)
+                          val result = ChartAnalyzer.analyze(this, rawBitmap, targetBmp, cropLeft, cropTop)
+                          targetBmp.recycle()
                           rawBitmap.recycle()
                           mainHandler.post {
                               applyResult(result)
@@ -1016,19 +1675,11 @@ jobs:
                           fullBmp.recycle()
                           clean
                       }
-                  } catch (e: Exception) {
+                  } catch (_: Exception) {
                       null
                   } finally {
                       image.close()
                   }
-              }
-
-              private fun cropChartRegion(bmp: Bitmap): Bitmap {
-                  val left = (bmp.width * 0.04).toInt()
-                  val top = (bmp.height * 0.14).toInt()
-                  val width = (bmp.width * 0.80).toInt().coerceAtMost(bmp.width - left)
-                  val height = (bmp.height * 0.68).toInt().coerceAtMost(bmp.height - top)
-                  return Bitmap.createBitmap(bmp, left, top, width, height)
               }
 
               private fun setPulse(active: Boolean) {
@@ -1038,17 +1689,18 @@ jobs:
               }
 
               private fun applyResult(r: ChartAnalyzer.Result) {
-                  val currentTime = System.currentTimeMillis()
-                  if ((r.signalText.contains("BUY") || r.signalText.contains("SELL")) && currentTime > signalLockUntil) {
+                  val now = System.currentTimeMillis()
+                  if (ttsEnabled && (r.signalText.contains("BUY") || r.signalText.contains("SELL")) && now > signalLockUntil) {
                       if (r.signalText != lastLockedSignal) {
                           lastLockedSignal = r.signalText
-                          signalLockUntil = currentTime + 15000
+                          signalLockUntil = now + 15000
                           val textToSpeak = if (r.signalText.contains("BUY")) "شراء مؤكد" else "بيع مؤكد"
                           tts?.speak(textToSpeak, TextToSpeech.QUEUE_FLUSH, null, "SignalTTS")
                       }
                   } else if (r.signalText.contains("WAIT")) {
                       lastLockedSignal = "WAIT"
                   }
+
                   tvSignalPill.text = r.signalText
                   tvSignalPill.setBackgroundResource(r.signalBackground)
                   tvScore.text = r.score.toString()
@@ -1056,7 +1708,7 @@ jobs:
                   tvCandlePixels.text = "🟢 ${r.bullishCandles} | 🔴 ${r.bearishCandles}"
                   tvSupport.text = r.supportText
                   tvResistance.text = r.resistanceText
-                  tvRegime.text = r.regimeText
+                  tvRegime.text = "${r.regimeText} · ${r.patternText}"
                   tvTrend.text = "الاتجاه: ${r.trendText}"
                   tvTimeframe.text = r.timeframe
                   tvPair.text = r.pair
@@ -1072,180 +1724,6 @@ jobs:
 
               private fun toast(msg: String) = mainHandler.post { Toast.makeText(this, msg, Toast.LENGTH_SHORT).show() }
           }
-
-          object ChartAnalyzer {
-              data class Result(
-                  val signalText: String,
-                  val signalBackground: Int,
-                  val score: Int,
-                  val bullishCandles: Int,
-                  val bearishCandles: Int,
-                  val supportText: String,
-                  val resistanceText: String,
-                  val regimeText: String,
-                  val trendText: String,
-                  val pair: String,
-                  val timeframe: String,
-                  val breakdown: String,
-                  val conflict: String?
-              )
-
-              private fun isGreen(r: Int, g: Int, b: Int): Boolean = g > r + 28 && g > b + 20 && g > 95
-              private fun isRed(r: Int, g: Int, b: Int): Boolean = r > g + 28 && r > b + 20 && r > 110
-
-              fun analyze(ctx: Context, fullBmp: Bitmap, chartBmp: Bitmap): Result {
-                  val w = chartBmp.width
-                  val h = chartBmp.height
-                  val pixels = IntArray(w * h)
-                  chartBmp.getPixels(pixels, 0, w, 0, 0, w, h)
-                  var bullCols = 0
-                  var bearCols = 0
-                  var recentBullCols = 0
-                  var recentBearCols = 0
-                  val recentThresholdX = (w * 0.72).toInt()
-                  var minCandleY = h
-                  var maxCandleY = 0
-                  var lastCandleMidY = h / 2
-                  val stepX = 3
-                  val stepY = 2
-                  for (x in 0 until w step stepX) {
-                      var colGreen = 0
-                      var colRed = 0
-                      var colMinY = h
-                      var colMaxY = 0
-                      for (y in 0 until h step stepY) {
-                          val c = pixels[y * w + x]
-                          val r = (c shr 16) and 0xFF
-                          val g = (c shr 8) and 0xFF
-                          val b = c and 0xFF
-                          when {
-                              isGreen(r, g, b) -> {
-                                  colGreen++
-                                  if (y < colMinY) colMinY = y
-                                  if (y > colMaxY) colMaxY = y
-                              }
-                              isRed(r, g, b) -> {
-                                  colRed++
-                                  if (y < colMinY) colMinY = y
-                                  if (y > colMaxY) colMaxY = y
-                              }
-                          }
-                      }
-                      if (colGreen + colRed >= 4) {
-                          minCandleY = min(minCandleY, colMinY)
-                          maxCandleY = max(maxCandleY, colMaxY)
-                          lastCandleMidY = (colMinY + colMaxY) / 2
-                          if (colGreen > colRed * 1.2) {
-                              bullCols++
-                              if (x >= recentThresholdX) recentBullCols++
-                          } else if (colRed > colGreen * 1.2) {
-                              bearCols++
-                              if (x >= recentThresholdX) recentBearCols++
-                          }
-                      }
-                  }
-                  val totalCols = (bullCols + bearCols).coerceAtLeast(1)
-                  val recentTotal = (recentBullCols + recentBearCols).coerceAtLeast(1)
-                  val overallBullRatio = bullCols.toFloat() / totalCols
-                  val recentBullRatio = recentBullCols.toFloat() / recentTotal
-                  val ocrInfo = extractOcrMetadata(fullBmp)
-                  val (supportStr, resistanceStr) = calculateLevels(minCandleY, maxCandleY, h, ocrInfo.priceTop, ocrInfo.priceBottom)
-                  val spanY = (maxCandleY - minCandleY).coerceAtLeast(1)
-                  val pricePosition = (1f - ((lastCandleMidY - minCandleY).toFloat() / spanY)).coerceIn(0f, 1f)
-                  val overallPoints = ((overallBullRatio - 0.5f) * 2f * 22f).toInt()
-                  val recentPoints = ((recentBullRatio - 0.5f) * 2f * 20f).toInt()
-                  val zonePoints = when {
-                      pricePosition < 0.22f && recentBullRatio > 0.55f -> 8
-                      pricePosition > 0.78f && recentBullRatio < 0.45f -> -8
-                      else -> 0
-                  }
-                  val score = (50 + overallPoints + recentPoints + zonePoints).coerceIn(0, 100)
-                  val regime = when {
-                      recentBullRatio > 0.65f && overallBullRatio > 0.55f -> "صعود قوي 📈"
-                      recentBullRatio > 0.55f -> "زخم صاعد ↗"
-                      recentBullRatio < 0.35f && overallBullRatio < 0.45f -> "هبوط قوي 📉"
-                      recentBullRatio < 0.45f -> "زخم هابط ↘"
-                      else -> "تذبذب عرضي ➡"
-                  }
-                  val trend = when {
-                      overallBullRatio > 0.55f -> "صاعد 🔼"
-                      overallBullRatio < 0.45f -> "هابط 🔽"
-                      else -> "عرضي ⏸"
-                  }
-                  val (signalText, bg) = when {
-                      score >= 74 -> "🚀 STRONG BUY" to R.drawable.bg_pill_buy
-                      score >= 60 -> "✅ BUY" to R.drawable.bg_pill_buy
-                      score <= 26 -> "🔻 STRONG SELL" to R.drawable.bg_pill_sell
-                      score <= 40 -> "❌ SELL" to R.drawable.bg_pill_sell
-                      else -> "⏳ WAIT" to R.drawable.bg_pill_wait
-                  }
-                  val conflict = when {
-                      overallBullRatio > 0.58f && recentBullRatio < 0.40f -> "تعارض: الاتجاه العام صاعد لكن الشموع الأخيرة هابطة"
-                      overallBullRatio < 0.42f && recentBullRatio > 0.60f -> "تعارض: الاتجاه العام هابط مع ارتداد صاعد حالي"
-                      pricePosition > 0.85f && score >= 60 -> "تنبيه: السعر قريب جدًا من المقاومة"
-                      pricePosition < 0.15f && score <= 40 -> "تنبيه: السعر قريب جدًا من الدعم"
-                      else -> null
-                  }
-                  val breakdown = "MOM: ${(recentBullRatio * 100).toInt()}% | POS: ${(pricePosition * 100).toInt()}% | ALL: ${(overallBullRatio * 100).toInt()}%"
-                  return Result(
-                      signalText = signalText,
-                      signalBackground = bg,
-                      score = score,
-                      bullishCandles = bullCols,
-                      bearishCandles = bearCols,
-                      supportText = supportStr ?: "---",
-                      resistanceText = resistanceStr ?: "---",
-                      regimeText = regime,
-                      trendText = trend,
-                      pair = ocrInfo.pair ?: "CHART",
-                      timeframe = ocrInfo.timeframe ?: "M1",
-                      breakdown = breakdown,
-                      conflict = conflict
-                  )
-              }
-
-              private data class OcrMetadata(
-                  val priceTop: Double?,
-                  val priceBottom: Double?,
-                  val pair: String?,
-                  val timeframe: String?
-              )
-
-              private fun extractOcrMetadata(bmp: Bitmap): OcrMetadata {
-                  return try {
-                      val recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
-                      val labelW = (bmp.width * 0.18).toInt().coerceAtLeast(1)
-                      val priceBmp = Bitmap.createBitmap(bmp, bmp.width - labelW, 0, labelW, bmp.height)
-                      val priceText = Tasks.await(recognizer.process(InputImage.fromBitmap(priceBmp, 0)), 1000, TimeUnit.MILLISECONDS)?.text.orEmpty()
-                      priceBmp.recycle()
-                      val prices = Regex("\\d{1,6}(?:\\.\\d{1,5})?").findAll(priceText).mapNotNull { it.value.toDoubleOrNull() }.filter { it > 0.0001 }.sorted().toList()
-                      val topPrice = prices.lastOrNull()
-                      val bottomPrice = prices.firstOrNull()
-                      val headerH = (bmp.height * 0.16).toInt().coerceAtLeast(1)
-                      val headerBmp = Bitmap.createBitmap(bmp, 0, 0, bmp.width, headerH)
-                      val headerText = Tasks.await(recognizer.process(InputImage.fromBitmap(headerBmp, 0)), 1000, TimeUnit.MILLISECONDS)?.text.orEmpty().uppercase(Locale.US)
-                      headerBmp.recycle()
-                      val pairMatch = Regex("([A-Z]{3}/[A-Z]{3}|[A-Z]{6}(?:_OTC|-OTC)?|XAUUSD|BTCUSD|US30|NAS100)").find(headerText)?.value
-                      val tfMatch = Regex("(M1|M5|M15|M30|H1|H4|D1|1M|5M|15M)").find(headerText)?.value
-                      OcrMetadata(topPrice, bottomPrice, pairMatch, tfMatch)
-                  } catch (e: Exception) {
-                      OcrMetadata(null, null, null, null)
-                  }
-              }
-
-              private fun calculateLevels(minCandleY: Int, maxCandleY: Int, h: Int, priceTop: Double?, priceBottom: Double?): Pair<String?, String?> {
-                  if (priceTop == null || priceBottom == null || priceTop <= priceBottom || maxCandleY <= minCandleY) {
-                      return "دعم مرئي 📉" to "مقاومة مرئية 📈"
-                  }
-                  val topRatio = 1.0 - (minCandleY.toDouble() / h.toDouble())
-                  val botRatio = 1.0 - (maxCandleY.toDouble() / h.toDouble())
-                  val resistance = priceBottom + topRatio * (priceTop - priceBottom)
-                  val support = priceBottom + botRatio * (priceTop - priceBottom)
-                  val decimals = if (priceTop < 10.0) 5 else 2
-                  val fmt = "%.${decimals}f"
-                  return fmt.format(support) to fmt.format(resistance)
-              }
-          }
           EOF
 
       - name: Build Debug APK
@@ -1254,5 +1732,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: AI-Vision-OCR-APK
+          name: AI-Vision-OCR-APK-v3
           path: app/build/outputs/apk/debug/app-debug.apk
