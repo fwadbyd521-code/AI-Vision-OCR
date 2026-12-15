@@ -1,24 +1,1256 @@
-name: Build Android APK
+name: Build AI Vision OCR APK
+
 on:
   push:
     branches: [ main ]
   workflow_dispatch:
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v4
+
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
           java-version: '17'
           distribution: 'temurin'
+
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
+
+      - name: Generate All Project Files
+        run: |
+          mkdir -p app/src/main/java/com/aivision/terminal
+          mkdir -p app/src/main/res/layout
+          mkdir -p app/src/main/res/drawable
+          mkdir -p app/src/main/res/values
+
+          cat << 'EOF' > settings.gradle.kts
+          pluginManagement {
+              repositories {
+                  google()
+                  mavenCentral()
+                  gradlePluginPortal()
+              }
+          }
+          dependencyResolutionManagement {
+              repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+              repositories {
+                  google()
+                  mavenCentral()
+              }
+          }
+          rootProject.name = "OCRVision"
+          include(":app")
+          EOF
+
+          cat << 'EOF' > build.gradle.kts
+          plugins {
+              id("com.android.application") version "8.5.2" apply false
+              id("org.jetbrains.kotlin.android") version "1.9.24" apply false
+          }
+          EOF
+
+          cat << 'EOF' > gradle.properties
+          org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
+          android.useAndroidX=true
+          kotlin.code.style=official
+          android.nonTransitiveRClass=true
+          EOF
+
+          cat << 'EOF' > app/build.gradle.kts
+          plugins {
+              id("com.android.application")
+              id("org.jetbrains.kotlin.android")
+          }
+          android {
+              namespace = "com.aivision.terminal"
+              compileSdk = 34
+              defaultConfig {
+                  applicationId = "com.aivision.terminal"
+                  minSdk = 26
+                  targetSdk = 34
+                  versionCode = 2
+                  versionName = "2.0"
+              }
+              compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+              kotlinOptions {
+                  jvmTarget = "17"
+              }
+          }
+          dependencies {
+              implementation("androidx.core:core-ktx:1.13.1")
+              implementation("androidx.appcompat:appcompat:1.7.0")
+              implementation("com.google.android.material:material:1.12.0")
+              implementation("com.google.mlkit:text-recognition:16.0.0")
+              implementation("com.google.android.gms:play-services-tasks:18.2.0")
+          }
+          EOF
+
+          cat << 'EOF' > app/src/main/AndroidManifest.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+              <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+              <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
+              <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+              <application
+                  android:allowBackup="true"
+                  android:label="AI Vision Terminal"
+                  android:supportsRtl="true"
+                  android:theme="@style/Theme.AIVisionTerminal">
+                  <activity
+                      android:name=".MainActivity"
+                      android:exported="true">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+                  <service
+                      android:name=".OverlayService"
+                      android:enabled="true"
+                      android:exported="false"
+                      android:foregroundServiceType="mediaProjection" />
+              </application>
+          </manifest>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/values/themes.xml
+          <resources>
+              <style name="Theme.AIVisionTerminal" parent="Theme.AppCompat.DayNight.NoActionBar">
+                  <item name="android:statusBarColor">#090D16</item>
+                  <item name="android:navigationBarColor">#090D16</item>
+              </style>
+          </resources>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/layout/activity_main.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:layout_width="match_parent"
+              android:layout_height="match_parent"
+              android:background="#090D16"
+              android:gravity="center"
+              android:orientation="vertical"
+              android:padding="24dp">
+              <TextView
+                  android:layout_width="wrap_content"
+                  android:layout_height="wrap_content"
+                  android:text="⚡ AI Vision Terminal"
+                  android:textColor="#38BDF8"
+                  android:textSize="24sp"
+                  android:textStyle="bold" />
+              <TextView
+                  android:id="@+id/tvStatus"
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:layout_marginTop="12dp"
+                  android:gravity="center"
+                  android:text="الحالة: جاهز — فعّل الصلاحيات ثم شغّل النافذة العائمة"
+                  android:textColor="#94A3B8"
+                  android:textSize="13sp" />
+              <Button
+                  android:id="@+id/btnOverlayPerm"
+                  android:layout_width="match_parent"
+                  android:layout_height="50dp"
+                  android:layout_marginTop="24dp"
+                  android:backgroundTint="#1E293B"
+                  android:text="1. تفعيل إذن الظهور فوق التطبيقات"
+                  android:textColor="#E2E8F0" />
+              <Button
+                  android:id="@+id/btnStartHud"
+                  android:layout_width="match_parent"
+                  android:layout_height="54dp"
+                  android:layout_marginTop="12dp"
+                  android:backgroundTint="#10B981"
+                  android:text="2. تشغيل HUD والتقاط الشاشة 🚀"
+                  android:textColor="#FFFFFF"
+                  android:textStyle="bold" />
+              <Button
+                  android:id="@+id/btnStopHud"
+                  android:layout_width="match_parent"
+                  android:layout_height="48dp"
+                  android:layout_marginTop="12dp"
+                  android:backgroundTint="#7F1D1D"
+                  android:text="إيقاف النافذة العائمة"
+                  android:textColor="#FFFFFF" />
+          </LinearLayout>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/layout/overlay_hud.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:id="@+id/hudRoot"
+              android:layout_width="330dp"
+              android:layout_height="wrap_content"
+              android:background="@drawable/bg_hud_card"
+              android:orientation="vertical"
+              android:padding="12dp">
+              <LinearLayout
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:gravity="center_vertical"
+                  android:orientation="horizontal"
+                  android:layout_marginBottom="10dp">
+                  <View
+                      android:id="@+id/viewPulse"
+                      android:layout_width="8dp"
+                      android:layout_height="8dp"
+                      android:background="@drawable/bg_pulse_dot"
+                      android:layout_marginEnd="8dp" />
+                  <TextView
+                      android:layout_width="0dp"
+                      android:layout_height="wrap_content"
+                      android:layout_weight="1"
+                      android:text="⚡ AI Vision Terminal"
+                      android:textColor="#38BDF8"
+                      android:textSize="13sp"
+                      android:textStyle="bold"
+                      android:letterSpacing="0.05" />
+                  <TextView
+                      android:id="@+id/tvPair"
+                      android:layout_width="wrap_content"
+                      android:layout_height="wrap_content"
+                      android:background="@drawable/bg_chip"
+                      android:paddingStart="8dp"
+                      android:paddingEnd="8dp"
+                      android:paddingTop="2dp"
+                      android:paddingBottom="2dp"
+                      android:text="XAUUSD"
+                      android:textColor="#E2E8F0"
+                      android:textSize="9sp"
+                      android:textStyle="bold"
+                      android:layout_marginEnd="6dp" />
+                  <TextView
+                      android:id="@+id/btnMin"
+                      android:layout_width="28dp"
+                      android:layout_height="28dp"
+                      android:gravity="center"
+                      android:text="−"
+                      android:textColor="#FFFFFF"
+                      android:textSize="18sp" />
+                  <TextView
+                      android:id="@+id/btnClose"
+                      android:layout_width="28dp"
+                      android:layout_height="28dp"
+                      android:gravity="center"
+                      android:text="×"
+                      android:textColor="#EF4444"
+                      android:textSize="18sp" />
+              </LinearLayout>
+              <LinearLayout
+                  android:id="@+id/hudBody"
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:orientation="vertical">
+                  <LinearLayout
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:orientation="horizontal"
+                      android:gravity="center_vertical">
+                      <LinearLayout
+                          android:layout_width="0dp"
+                          android:layout_height="wrap_content"
+                          android:layout_weight="1"
+                          android:orientation="vertical">
+                          <TextView
+                              android:id="@+id/tvSignalPill"
+                              android:layout_width="match_parent"
+                              android:layout_height="48dp"
+                              android:background="@drawable/bg_pill_wait"
+                              android:gravity="center"
+                              android:text="⏳ WAIT"
+                              android:textColor="#FFFFFF"
+                              android:textSize="16sp"
+                              android:textStyle="bold" />
+                          <ProgressBar
+                              android:id="@+id/progressScore"
+                              style="?android:attr/progressBarStyleHorizontal"
+                              android:layout_width="match_parent"
+                              android:layout_height="4dp"
+                              android:layout_marginTop="6dp"
+                              android:progressTint="#22D3EE"
+                              android:progressBackgroundTint="#334155"
+                              android:max="100"
+                              android:progress="0" />
+                          <LinearLayout
+                              android:layout_width="match_parent"
+                              android:layout_height="wrap_content"
+                              android:orientation="horizontal"
+                              android:layout_marginTop="6dp">
+                              <TextView
+                                  android:id="@+id/tvTrend"
+                                  android:layout_width="0dp"
+                                  android:layout_height="wrap_content"
+                                  android:layout_weight="1"
+                                  android:text="الاتجاه: —"
+                                  android:textColor="#94A3B8"
+                                  android:textSize="10sp" />
+                              <TextView
+                                  android:id="@+id/tvTimeframe"
+                                  android:layout_width="wrap_content"
+                                  android:layout_height="wrap_content"
+                                  android:text="M1"
+                                  android:textColor="#64748B"
+                                  android:textSize="10sp"
+                                  android:textStyle="bold" />
+                          </LinearLayout>
+                      </LinearLayout>
+                      <FrameLayout
+                          android:layout_width="70dp"
+                          android:layout_height="70dp"
+                          android:layout_marginStart="10dp"
+                          android:background="@drawable/bg_score_ring">
+                          <LinearLayout
+                              android:layout_width="match_parent"
+                              android:layout_height="match_parent"
+                              android:gravity="center"
+                              android:orientation="vertical">
+                              <TextView
+                                  android:id="@+id/tvScore"
+                                  android:layout_width="wrap_content"
+                                  android:layout_height="wrap_content"
+                                  android:text="0"
+                                  android:textColor="#FFFFFF"
+                                  android:textSize="24sp"
+                                  android:textStyle="bold" />
+                              <TextView
+                                  android:layout_width="wrap_content"
+                                  android:layout_height="wrap_content"
+                                  android:text="SCORE"
+                                  android:textColor="#64748B"
+                                  android:textSize="8sp"
+                                  android:letterSpacing="0.15" />
+                          </LinearLayout>
+                      </FrameLayout>
+                  </LinearLayout>
+                  <LinearLayout
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:layout_marginTop="10dp"
+                      android:orientation="horizontal"
+                      android:weightSum="2">
+                      <LinearLayout
+                          android:layout_width="0dp"
+                          android:layout_height="wrap_content"
+                          android:layout_weight="1"
+                          android:background="@drawable/bg_tile"
+                          android:orientation="vertical"
+                          android:padding="8dp"
+                          android:layout_marginEnd="4dp">
+                          <TextView
+                              android:layout_width="wrap_content"
+                              android:layout_height="wrap_content"
+                              android:text="▲ الدعم Support"
+                              android:textColor="#10B981"
+                              android:textSize="9sp" />
+                          <TextView
+                              android:id="@+id/tvSupport"
+                              android:layout_width="wrap_content"
+                              android:layout_height="wrap_content"
+                              android:layout_marginTop="2dp"
+                              android:text="---"
+                              android:textColor="#34D399"
+                              android:textSize="14sp"
+                              android:textStyle="bold"
+                              android:fontFamily="monospace" />
+                      </LinearLayout>
+                      <LinearLayout
+                          android:layout_width="0dp"
+                          android:layout_height="wrap_content"
+                          android:layout_weight="1"
+                          android:background="@drawable/bg_tile"
+                          android:orientation="vertical"
+                          android:padding="8dp"
+                          android:layout_marginStart="4dp">
+                          <TextView
+                              android:layout_width="wrap_content"
+                              android:layout_height="wrap_content"
+                              android:text="▼ المقاومة Resistance"
+                              android:textColor="#EF4444"
+                              android:textSize="9sp" />
+                          <TextView
+                              android:id="@+id/tvResistance"
+                              android:layout_width="wrap_content"
+                              android:layout_height="wrap_content"
+                              android:layout_marginTop="2dp"
+                              android:text="---"
+                              android:textColor="#F87171"
+                              android:textSize="14sp"
+                              android:textStyle="bold"
+                              android:fontFamily="monospace" />
+                      </LinearLayout>
+                  </LinearLayout>
+                  <LinearLayout
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:layout_marginTop="6dp"
+                      android:orientation="horizontal"
+                      android:weightSum="2">
+                      <LinearLayout
+                          android:layout_width="0dp"
+                          android:layout_height="wrap_content"
+                          android:layout_weight="1"
+                          android:background="@drawable/bg_tile"
+                          android:orientation="vertical"
+                          android:padding="8dp"
+                          android:layout_marginEnd="4dp">
+                          <TextView
+                              android:layout_width="wrap_content"
+                              android:layout_height="wrap_content"
+                              android:text="الشموع المكتشفة"
+                              android:textColor="#94A3B8"
+                              android:textSize="9sp" />
+                          <TextView
+                              android:id="@+id/tvCandlePixels"
+                              android:layout_width="wrap_content"
+                              android:layout_height="wrap_content"
+                              android:layout_marginTop="2dp"
+                              android:text="🟢 0 | 🔴 0"
+                              android:textColor="#F8FAFC"
+                              android:textSize="12sp"
+                              android:textStyle="bold" />
+                      </LinearLayout>
+                      <LinearLayout
+                          android:layout_width="0dp"
+                          android:layout_height="wrap_content"
+                          android:layout_weight="1"
+                          android:background="@drawable/bg_tile"
+                          android:orientation="vertical"
+                          android:padding="8dp"
+                          android:layout_marginStart="4dp">
+                          <TextView
+                              android:layout_width="wrap_content"
+                              android:layout_height="wrap_content"
+                              android:text="حالة السوق Regime"
+                              android:textColor="#94A3B8"
+                              android:textSize="9sp" />
+                          <TextView
+                              android:id="@+id/tvRegime"
+                              android:layout_width="wrap_content"
+                              android:layout_height="wrap_content"
+                              android:layout_marginTop="2dp"
+                              android:text="---"
+                              android:textColor="#FBBF24"
+                              android:textSize="12sp"
+                              android:textStyle="bold" />
+                      </LinearLayout>
+                  </LinearLayout>
+                  <TextView
+                      android:id="@+id/tvBreakdown"
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:layout_marginTop="8dp"
+                      android:gravity="center"
+                      android:background="@drawable/bg_tile_dark"
+                      android:padding="6dp"
+                      android:text="MOM: -- | ZONES: --"
+                      android:textColor="#94A3B8"
+                      android:textSize="10sp"
+                      android:fontFamily="monospace" />
+                  <TextView
+                      android:id="@+id/tvConflictWarning"
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:layout_marginTop="6dp"
+                      android:gravity="center"
+                      android:padding="6dp"
+                      android:text=""
+                      android:textColor="#1C1917"
+                      android:background="@drawable/bg_warning"
+                      android:textSize="10sp"
+                      android:textStyle="bold"
+                      android:visibility="gone" />
+                  <LinearLayout
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:layout_marginTop="10dp"
+                      android:orientation="horizontal">
+                      <TextView
+                          android:id="@+id/btnScanChart"
+                          android:layout_width="0dp"
+                          android:layout_height="40dp"
+                          android:layout_weight="1"
+                          android:background="@drawable/bg_btn_green"
+                          android:gravity="center"
+                          android:text="مسح الشارت 🔍"
+                          android:textColor="#FFFFFF"
+                          android:textSize="11sp"
+                          android:textStyle="bold"
+                          android:layout_marginEnd="4dp" />
+                      <TextView
+                          android:id="@+id/btnScanScreen"
+                          android:layout_width="0dp"
+                          android:layout_height="40dp"
+                          android:layout_weight="1"
+                          android:background="@drawable/bg_btn_blue"
+                          android:gravity="center"
+                          android:text="مسح الشاشة 📸"
+                          android:textColor="#FFFFFF"
+                          android:textSize="11sp"
+                          android:textStyle="bold"
+                          android:layout_marginStart="4dp" />
+                  </LinearLayout>
+                  <TextView
+                      android:id="@+id/tvUpdated"
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:layout_marginTop="6dp"
+                      android:gravity="center"
+                      android:text="آخر مسح: —"
+                      android:textColor="#475569"
+                      android:textSize="9sp" />
+              </LinearLayout>
+          </LinearLayout>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/drawable/bg_hud_card.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <solid android:color="#EE0B1120" />
+              <corners android:radius="14dp" />
+              <stroke android:width="1dp" android:color="#334155" />
+          </shape>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/drawable/bg_pulse_dot.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+              <solid android:color="#22C55E" />
+          </shape>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/drawable/bg_chip.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <solid android:color="#1E293B" />
+              <corners android:radius="10dp" />
+              <stroke android:width="1dp" android:color="#38BDF8" />
+          </shape>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/drawable/bg_score_ring.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+              <solid android:color="#0F172A" />
+              <stroke android:width="2dp" android:color="#22D3EE" />
+          </shape>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/drawable/bg_tile.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <solid android:color="#162033" />
+              <corners android:radius="8dp" />
+              <stroke android:width="1dp" android:color="#1E293B" />
+          </shape>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/drawable/bg_tile_dark.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <solid android:color="#0F172A" />
+              <corners android:radius="6dp" />
+              <stroke android:width="1dp" android:color="#1E293B" />
+          </shape>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/drawable/bg_warning.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <solid android:color="#FBBF24" />
+              <corners android:radius="6dp" />
+          </shape>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/drawable/bg_pill_wait.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <gradient android:startColor="#334155" android:endColor="#475569" android:angle="0" />
+              <corners android:radius="10dp" />
+          </shape>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/drawable/bg_pill_buy.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <gradient android:startColor="#065F46" android:endColor="#10B981" android:angle="0" />
+              <corners android:radius="10dp" />
+          </shape>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/drawable/bg_pill_sell.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <gradient android:startColor="#7F1D1D" android:endColor="#EF4444" android:angle="0" />
+              <corners android:radius="10dp" />
+          </shape>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/drawable/bg_btn_green.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <gradient android:startColor="#059669" android:endColor="#10B981" android:angle="0" />
+              <corners android:radius="8dp" />
+          </shape>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/drawable/bg_btn_blue.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <gradient android:startColor="#2563EB" android:endColor="#3B82F6" android:angle="0" />
+              <corners android:radius="8dp" />
+          </shape>
+          EOF
+
+          cat << 'EOF' > app/src/main/java/com/aivision/terminal/MainActivity.kt
+          package com.aivision.terminal
+
+          import android.Manifest
+          import android.app.Activity
+          import android.content.Intent
+          import android.content.pm.PackageManager
+          import android.media.projection.MediaProjectionManager
+          import android.net.Uri
+          import android.os.Build
+          import android.os.Bundle
+          import android.provider.Settings
+          import android.widget.Button
+          import android.widget.TextView
+          import android.widget.Toast
+          import androidx.activity.result.contract.ActivityResultContracts
+          import androidx.appcompat.app.AppCompatActivity
+          import androidx.core.content.ContextCompat
+
+          class MainActivity : AppCompatActivity() {
+              private lateinit var tvStatus: TextView
+
+              private val screenCaptureLauncher =
+                  registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+                      if (result.resultCode == Activity.RESULT_OK && result.data != null) {
+                          val serviceIntent = Intent(this, OverlayService::class.java).apply {
+                              putExtra(OverlayService.EXTRA_RESULT_CODE, result.resultCode)
+                              putExtra(OverlayService.EXTRA_RESULT_DATA, result.data)
+                          }
+                          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                              startForegroundService(serviceIntent)
+                          } else {
+                              startService(serviceIntent)
+                          }
+                          tvStatus.text = "الحالة: النافذة العائمة تعمل الآن ✅"
+                      } else {
+                          Toast.makeText(this, "تم رفض إذن التقاط الشاشة", Toast.LENGTH_SHORT).show()
+                      }
+                  }
+
+              override fun onCreate(savedInstanceState: Bundle?) {
+                  super.onCreate(savedInstanceState)
+                  setContentView(R.layout.activity_main)
+                  tvStatus = findViewById(R.id.tvStatus)
+                  requestNotificationPermissionIfNeeded()
+
+                  findViewById<Button>(R.id.btnOverlayPerm).setOnClickListener {
+                      if (!Settings.canDrawOverlays(this)) {
+                          val intent = Intent(
+                              Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                              Uri.parse("package:$packageName")
+                          )
+                          startActivity(intent)
+                      } else {
+                          Toast.makeText(this, "إذن الظهور فوق التطبيقات مفعّل بالفعل ✅", Toast.LENGTH_SHORT).show()
+                      }
+                  }
+
+                  findViewById<Button>(R.id.btnStartHud).setOnClickListener {
+                      if (!Settings.canDrawOverlays(this)) {
+                          Toast.makeText(this, "فعّل إذن الظهور فوق التطبيقات أولًا", Toast.LENGTH_SHORT).show()
+                          return@setOnClickListener
+                      }
+                      val mgr = getSystemService(MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
+                      screenCaptureLauncher.launch(mgr.createScreenCaptureIntent())
+                  }
+
+                  findViewById<Button>(R.id.btnStopHud).setOnClickListener {
+                      stopService(Intent(this, OverlayService::class.java))
+                      tvStatus.text = "الحالة: متوقف"
+                  }
+              }
+
+              private fun requestNotificationPermissionIfNeeded() {
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                      if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                          != PackageManager.PERMISSION_GRANTED
+                      ) {
+                          requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 101)
+                      }
+                  }
+              }
+          }
+          EOF
+
+          cat << 'EOF' > app/src/main/java/com/aivision/terminal/OverlayService.kt
+          package com.aivision.terminal
+
+          import android.annotation.SuppressLint
+          import android.app.Notification
+          import android.app.NotificationChannel
+          import android.app.NotificationManager
+          import android.app.PendingIntent
+          import android.app.Service
+          import android.content.Context
+          import android.content.Intent
+          import android.content.pm.ServiceInfo
+          import android.graphics.Bitmap
+          import android.graphics.PixelFormat
+          import android.hardware.display.DisplayManager
+          import android.hardware.display.VirtualDisplay
+          import android.media.ImageReader
+          import android.media.projection.MediaProjection
+          import android.media.projection.MediaProjectionManager
+          import android.os.Build
+          import android.os.Handler
+          import android.os.HandlerThread
+          import android.os.IBinder
+          import android.os.Looper
+          import android.speech.tts.TextToSpeech
+          import android.util.DisplayMetrics
+          import android.view.Gravity
+          import android.view.LayoutInflater
+          import android.view.MotionEvent
+          import android.view.View
+          import android.view.WindowManager
+          import android.widget.LinearLayout
+          import android.widget.ProgressBar
+          import android.widget.TextView
+          import android.widget.Toast
+          import androidx.core.app.NotificationCompat
+          import com.google.android.gms.tasks.Tasks
+          import com.google.mlkit.vision.common.InputImage
+          import com.google.mlkit.vision.text.TextRecognition
+          import com.google.mlkit.vision.text.latin.TextRecognizerOptions
+          import java.text.SimpleDateFormat
+          import java.util.Date
+          import java.util.Locale
+          import java.util.concurrent.TimeUnit
+          import java.util.concurrent.atomic.AtomicBoolean
+          import kotlin.math.max
+          import kotlin.math.min
+
+          class OverlayService : Service() {
+              companion object {
+                  const val CHANNEL_ID = "ai_vision_channel"
+                  const val NOTIF_ID = 1001
+                  const val EXTRA_RESULT_CODE = "result_code"
+                  const val EXTRA_RESULT_DATA = "result_data"
+              }
+
+              private lateinit var windowManager: WindowManager
+              private lateinit var hudView: View
+              private lateinit var params: WindowManager.LayoutParams
+              private lateinit var hudBody: LinearLayout
+              private lateinit var tvSignalPill: TextView
+              private lateinit var tvScore: TextView
+              private lateinit var progressScore: ProgressBar
+              private lateinit var tvSupport: TextView
+              private lateinit var tvResistance: TextView
+              private lateinit var tvCandlePixels: TextView
+              private lateinit var tvRegime: TextView
+              private lateinit var tvBreakdown: TextView
+              private lateinit var tvConflictWarning: TextView
+              private lateinit var tvTrend: TextView
+              private lateinit var tvTimeframe: TextView
+              private lateinit var tvUpdated: TextView
+              private lateinit var viewPulse: View
+              private lateinit var tvPair: TextView
+
+              private var mediaProjection: MediaProjection? = null
+              private var virtualDisplay: VirtualDisplay? = null
+              private var imageReader: ImageReader? = null
+              private var screenW = 0
+              private var screenH = 0
+              private var screenDpi = 0
+
+              private val mainHandler = Handler(Looper.getMainLooper())
+              private lateinit var workerThread: HandlerThread
+              private lateinit var workerHandler: Handler
+              private val isScanning = AtomicBoolean(false)
+              private val timeFormat = SimpleDateFormat("HH:mm:ss", Locale.getDefault())
+
+              private var tts: TextToSpeech? = null
+              private var signalLockUntil = 0L
+              private var lastLockedSignal = "WAIT"
+
+              private val projectionCallback = object : MediaProjection.Callback() {
+                  override fun onStop() {
+                      mainHandler.post {
+                          releaseCaptureResources()
+                          toast("توقفت جلسة التقاط الشاشة")
+                      }
+                  }
+              }
+
+              override fun onBind(intent: Intent?): IBinder? = null
+
+              override fun onCreate() {
+                  super.onCreate()
+                  workerThread = HandlerThread("ChartVisionWorker").apply { start() }
+                  workerHandler = Handler(workerThread.looper)
+                  createNotificationChannel()
+                  val notif = buildNotification()
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                      startForeground(NOTIF_ID, notif, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION)
+                  } else {
+                      startForeground(NOTIF_ID, notif)
+                  }
+                  tts = TextToSpeech(this) { status ->
+                      if (status == TextToSpeech.SUCCESS) {
+                          tts?.setLanguage(Locale("ar"))
+                      }
+                  }
+                  initWindow()
+                  initViews()
+                  attachDrag()
+              }
+
+              override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+                  if (intent != null) {
+                      val code = intent.getIntExtra(EXTRA_RESULT_CODE, 0)
+                      @Suppress("DEPRECATION")
+                      val data = intent.getParcelableExtra<Intent>(EXTRA_RESULT_DATA)
+                      if (code != 0 && data != null) {
+                          setupProjection(code, data)
+                      }
+                  }
+                  return START_NOT_STICKY
+              }
+
+              override fun onDestroy() {
+                  releaseCaptureResources()
+                  workerThread.quitSafely()
+                  if (::hudView.isInitialized) {
+                      runCatching { windowManager.removeView(hudView) }
+                  }
+                  tts?.stop()
+                  tts?.shutdown()
+                  super.onDestroy()
+              }
+
+              private fun createNotificationChannel() {
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                      val ch = NotificationChannel(CHANNEL_ID, "AI Vision Terminal", NotificationManager.IMPORTANCE_LOW)
+                      getSystemService(NotificationManager::class.java).createNotificationChannel(ch)
+                  }
+              }
+
+              private fun buildNotification(): Notification {
+                  val pi = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
+                  return NotificationCompat.Builder(this, CHANNEL_ID)
+                      .setContentTitle("⚡ AI Vision Terminal")
+                      .setContentText("النافذة العائمة نشطة — جاهزة للمسح")
+                      .setSmallIcon(android.R.drawable.ic_menu_view)
+                      .setContentIntent(pi)
+                      .setOngoing(true)
+                      .build()
+              }
+
+              private fun initWindow() {
+                  windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
+                  val inflater = getSystemService(LAYOUT_INFLATER_SERVICE) as LayoutInflater
+                  hudView = inflater.inflate(R.layout.overlay_hud, null)
+                  val type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
+                      WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
+                  else WindowManager.LayoutParams.TYPE_PHONE
+                  params = WindowManager.LayoutParams(
+                      dpToPx(330),
+                      WindowManager.LayoutParams.WRAP_CONTENT,
+                      type,
+                      WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
+                      PixelFormat.TRANSLUCENT
+                  ).apply {
+                      gravity = Gravity.TOP or Gravity.START
+                      x = 24
+                      y = 140
+                  }
+                  windowManager.addView(hudView, params)
+              }
+
+              private fun dpToPx(dp: Int): Int = (dp * resources.displayMetrics.density).toInt()
+
+              @SuppressLint("ClickableViewAccessibility")
+              private fun attachDrag() {
+                  var startX = 0
+                  var startY = 0
+                  var touchX = 0f
+                  var touchY = 0f
+                  hudView.setOnTouchListener { _, e ->
+                      when (e.action) {
+                          MotionEvent.ACTION_DOWN -> {
+                              startX = params.x
+                              startY = params.y
+                              touchX = e.rawX
+                              touchY = e.rawY
+                              true
+                          }
+                          MotionEvent.ACTION_MOVE -> {
+                              params.x = startX + (e.rawX - touchX).toInt()
+                              params.y = startY + (e.rawY - touchY).toInt()
+                              windowManager.updateViewLayout(hudView, params)
+                              true
+                          }
+                          else -> false
+                      }
+                  }
+              }
+
+              private fun initViews() {
+                  hudBody = hudView.findViewById(R.id.hudBody)
+                  tvSignalPill = hudView.findViewById(R.id.tvSignalPill)
+                  tvScore = hudView.findViewById(R.id.tvScore)
+                  progressScore = hudView.findViewById(R.id.progressScore)
+                  tvSupport = hudView.findViewById(R.id.tvSupport)
+                  tvResistance = hudView.findViewById(R.id.tvResistance)
+                  tvCandlePixels = hudView.findViewById(R.id.tvCandlePixels)
+                  tvRegime = hudView.findViewById(R.id.tvRegime)
+                  tvBreakdown = hudView.findViewById(R.id.tvBreakdown)
+                  tvConflictWarning = hudView.findViewById(R.id.tvConflictWarning)
+                  tvTrend = hudView.findViewById(R.id.tvTrend)
+                  tvTimeframe = hudView.findViewById(R.id.tvTimeframe)
+                  tvUpdated = hudView.findViewById(R.id.tvUpdated)
+                  viewPulse = hudView.findViewById(R.id.viewPulse)
+                  tvPair = hudView.findViewById(R.id.tvPair)
+                  hudView.findViewById<View>(R.id.btnClose).setOnClickListener { stopSelf() }
+                  hudView.findViewById<View>(R.id.btnMin).setOnClickListener {
+                      hudBody.visibility = if (hudBody.visibility == View.VISIBLE) View.GONE else View.VISIBLE
+                  }
+                  hudView.findViewById<View>(R.id.btnScanScreen).setOnClickListener { triggerScan(fullScreen = true) }
+                  hudView.findViewById<View>(R.id.btnScanChart).setOnClickListener { triggerScan(fullScreen = false) }
+              }
+
+              @SuppressLint("WrongConstant")
+              private fun setupProjection(resultCode: Int, data: Intent) {
+                  releaseCaptureResources()
+                  val mgr = getSystemService(MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
+                  val proj = mgr.getMediaProjection(resultCode, data) ?: return
+                  proj.registerCallback(projectionCallback, mainHandler)
+                  mediaProjection = proj
+                  val metrics = DisplayMetrics()
+                  @Suppress("DEPRECATION")
+                  windowManager.defaultDisplay.getRealMetrics(metrics)
+                  screenW = metrics.widthPixels
+                  screenH = metrics.heightPixels
+                  screenDpi = metrics.densityDpi
+                  imageReader = ImageReader.newInstance(screenW, screenH, PixelFormat.RGBA_8888, 2)
+                  virtualDisplay = proj.createVirtualDisplay(
+                      "ai_vision_display",
+                      screenW, screenH, screenDpi,
+                      DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,
+                      imageReader!!.surface, null, workerHandler
+                  )
+              }
+
+              private fun releaseCaptureResources() {
+                  runCatching { virtualDisplay?.release() }
+                  virtualDisplay = null
+                  runCatching { imageReader?.close() }
+                  imageReader = null
+                  runCatching {
+                      mediaProjection?.unregisterCallback(projectionCallback)
+                      mediaProjection?.stop()
+                  }
+                  mediaProjection = null
+              }
+
+              private fun triggerScan(fullScreen: Boolean) {
+                  if (mediaProjection == null || imageReader == null) {
+                      toast("أعد تشغيل الخدمة من التطبيق لتفعيل التقاط الشاشة")
+                      return
+                  }
+                  if (!isScanning.compareAndSet(false, true)) return
+                  setPulse(true)
+                  hudView.visibility = View.INVISIBLE
+                  mainHandler.postDelayed({
+                      workerHandler.post {
+                          val rawBitmap = acquireScreenBitmap()
+                          mainHandler.post { hudView.visibility = View.VISIBLE }
+                          if (rawBitmap == null) {
+                              isScanning.set(false)
+                              setPulse(false)
+                              toast("تعذر التقاط إطار جديد")
+                              return@post
+                          }
+                          val targetBmp = if (fullScreen) rawBitmap else cropChartRegion(rawBitmap)
+                          val result = ChartAnalyzer.analyze(this, rawBitmap, targetBmp)
+                          if (targetBmp !== rawBitmap) targetBmp.recycle()
+                          rawBitmap.recycle()
+                          mainHandler.post {
+                              applyResult(result)
+                              setPulse(false)
+                              isScanning.set(false)
+                          }
+                      }
+                  }, 120)
+              }
+
+              private fun acquireScreenBitmap(): Bitmap? {
+                  val reader = imageReader ?: return null
+                  val image = reader.acquireLatestImage() ?: return null
+                  return try {
+                      val plane = image.planes[0]
+                      val buffer = plane.buffer
+                      val pixelStride = plane.pixelStride
+                      val rowStride = plane.rowStride
+                      val rowPadding = rowStride - pixelStride * screenW
+                      val fullBmp = Bitmap.createBitmap(screenW + rowPadding / pixelStride, screenH, Bitmap.Config.ARGB_8888)
+                      fullBmp.copyPixelsFromBuffer(buffer)
+                      if (rowPadding == 0) fullBmp else {
+                          val clean = Bitmap.createBitmap(fullBmp, 0, 0, screenW, screenH)
+                          fullBmp.recycle()
+                          clean
+                      }
+                  } catch (e: Exception) {
+                      null
+                  } finally {
+                      image.close()
+                  }
+              }
+
+              private fun cropChartRegion(bmp: Bitmap): Bitmap {
+                  val left = (bmp.width * 0.04).toInt()
+                  val top = (bmp.height * 0.14).toInt()
+                  val width = (bmp.width * 0.80).toInt().coerceAtMost(bmp.width - left)
+                  val height = (bmp.height * 0.68).toInt().coerceAtMost(bmp.height - top)
+                  return Bitmap.createBitmap(bmp, left, top, width, height)
+              }
+
+              private fun setPulse(active: Boolean) {
+                  mainHandler.post {
+                      viewPulse.setBackgroundResource(if (active) R.drawable.bg_pulse_dot else android.R.color.darker_gray)
+                  }
+              }
+
+              private fun applyResult(r: ChartAnalyzer.Result) {
+                  val currentTime = System.currentTimeMillis()
+                  if ((r.signalText.contains("BUY") || r.signalText.contains("SELL")) && currentTime > signalLockUntil) {
+                      if (r.signalText != lastLockedSignal) {
+                          lastLockedSignal = r.signalText
+                          signalLockUntil = currentTime + 15000
+                          val textToSpeak = if (r.signalText.contains("BUY")) "شراء مؤكد" else "بيع مؤكد"
+                          tts?.speak(textToSpeak, TextToSpeech.QUEUE_FLUSH, null, "SignalTTS")
+                      }
+                  } else if (r.signalText.contains("WAIT")) {
+                      lastLockedSignal = "WAIT"
+                  }
+                  tvSignalPill.text = r.signalText
+                  tvSignalPill.setBackgroundResource(r.signalBackground)
+                  tvScore.text = r.score.toString()
+                  progressScore.progress = r.score
+                  tvCandlePixels.text = "🟢 ${r.bullishCandles} | 🔴 ${r.bearishCandles}"
+                  tvSupport.text = r.supportText
+                  tvResistance.text = r.resistanceText
+                  tvRegime.text = r.regimeText
+                  tvTrend.text = "الاتجاه: ${r.trendText}"
+                  tvTimeframe.text = r.timeframe
+                  tvPair.text = r.pair
+                  tvBreakdown.text = r.breakdown
+                  tvUpdated.text = "آخر مسح: ${timeFormat.format(Date())}"
+                  if (r.conflict != null) {
+                      tvConflictWarning.visibility = View.VISIBLE
+                      tvConflictWarning.text = "⚠ ${r.conflict}"
+                  } else {
+                      tvConflictWarning.visibility = View.GONE
+                  }
+              }
+
+              private fun toast(msg: String) = mainHandler.post { Toast.makeText(this, msg, Toast.LENGTH_SHORT).show() }
+          }
+
+          object ChartAnalyzer {
+              data class Result(
+                  val signalText: String,
+                  val signalBackground: Int,
+                  val score: Int,
+                  val bullishCandles: Int,
+                  val bearishCandles: Int,
+                  val supportText: String,
+                  val resistanceText: String,
+                  val regimeText: String,
+                  val trendText: String,
+                  val pair: String,
+                  val timeframe: String,
+                  val breakdown: String,
+                  val conflict: String?
+              )
+
+              private fun isGreen(r: Int, g: Int, b: Int): Boolean = g > r + 28 && g > b + 20 && g > 95
+              private fun isRed(r: Int, g: Int, b: Int): Boolean = r > g + 28 && r > b + 20 && r > 110
+
+              fun analyze(ctx: Context, fullBmp: Bitmap, chartBmp: Bitmap): Result {
+                  val w = chartBmp.width
+                  val h = chartBmp.height
+                  val pixels = IntArray(w * h)
+                  chartBmp.getPixels(pixels, 0, w, 0, 0, w, h)
+                  var bullCols = 0
+                  var bearCols = 0
+                  var recentBullCols = 0
+                  var recentBearCols = 0
+                  val recentThresholdX = (w * 0.72).toInt()
+                  var minCandleY = h
+                  var maxCandleY = 0
+                  var lastCandleMidY = h / 2
+                  val stepX = 3
+                  val stepY = 2
+                  for (x in 0 until w step stepX) {
+                      var colGreen = 0
+                      var colRed = 0
+                      var colMinY = h
+                      var colMaxY = 0
+                      for (y in 0 until h step stepY) {
+                          val c = pixels[y * w + x]
+                          val r = (c shr 16) and 0xFF
+                          val g = (c shr 8) and 0xFF
+                          val b = c and 0xFF
+                          when {
+                              isGreen(r, g, b) -> {
+                                  colGreen++
+                                  if (y < colMinY) colMinY = y
+                                  if (y > colMaxY) colMaxY = y
+                              }
+                              isRed(r, g, b) -> {
+                                  colRed++
+                                  if (y < colMinY) colMinY = y
+                                  if (y > colMaxY) colMaxY = y
+                              }
+                          }
+                      }
+                      if (colGreen + colRed >= 4) {
+                          minCandleY = min(minCandleY, colMinY)
+                          maxCandleY = max(maxCandleY, colMaxY)
+                          lastCandleMidY = (colMinY + colMaxY) / 2
+                          if (colGreen > colRed * 1.2) {
+                              bullCols++
+                              if (x >= recentThresholdX) recentBullCols++
+                          } else if (colRed > colGreen * 1.2) {
+                              bearCols++
+                              if (x >= recentThresholdX) recentBearCols++
+                          }
+                      }
+                  }
+                  val totalCols = (bullCols + bearCols).coerceAtLeast(1)
+                  val recentTotal = (recentBullCols + recentBearCols).coerceAtLeast(1)
+                  val overallBullRatio = bullCols.toFloat() / totalCols
+                  val recentBullRatio = recentBullCols.toFloat() / recentTotal
+                  val ocrInfo = extractOcrMetadata(fullBmp)
+                  val (supportStr, resistanceStr) = calculateLevels(minCandleY, maxCandleY, h, ocrInfo.priceTop, ocrInfo.priceBottom)
+                  val spanY = (maxCandleY - minCandleY).coerceAtLeast(1)
+                  val pricePosition = (1f - ((lastCandleMidY - minCandleY).toFloat() / spanY)).coerceIn(0f, 1f)
+                  val overallPoints = ((overallBullRatio - 0.5f) * 2f * 22f).toInt()
+                  val recentPoints = ((recentBullRatio - 0.5f) * 2f * 20f).toInt()
+                  val zonePoints = when {
+                      pricePosition < 0.22f && recentBullRatio > 0.55f -> 8
+                      pricePosition > 0.78f && recentBullRatio < 0.45f -> -8
+                      else -> 0
+                  }
+                  val score = (50 + overallPoints + recentPoints + zonePoints).coerceIn(0, 100)
+                  val regime = when {
+                      recentBullRatio > 0.65f && overallBullRatio > 0.55f -> "صعود قوي 📈"
+                      recentBullRatio > 0.55f -> "زخم صاعد ↗"
+                      recentBullRatio < 0.35f && overallBullRatio < 0.45f -> "هبوط قوي 📉"
+                      recentBullRatio < 0.45f -> "زخم هابط ↘"
+                      else -> "تذبذب عرضي ➡"
+                  }
+                  val trend = when {
+                      overallBullRatio > 0.55f -> "صاعد 🔼"
+                      overallBullRatio < 0.45f -> "هابط 🔽"
+                      else -> "عرضي ⏸"
+                  }
+                  val (signalText, bg) = when {
+                      score >= 74 -> "🚀 STRONG BUY" to R.drawable.bg_pill_buy
+                      score >= 60 -> "✅ BUY" to R.drawable.bg_pill_buy
+                      score <= 26 -> "🔻 STRONG SELL" to R.drawable.bg_pill_sell
+                      score <= 40 -> "❌ SELL" to R.drawable.bg_pill_sell
+                      else -> "⏳ WAIT" to R.drawable.bg_pill_wait
+                  }
+                  val conflict = when {
+                      overallBullRatio > 0.58f && recentBullRatio < 0.40f -> "تعارض: الاتجاه العام صاعد لكن الشموع الأخيرة هابطة"
+                      overallBullRatio < 0.42f && recentBullRatio > 0.60f -> "تعارض: الاتجاه العام هابط مع ارتداد صاعد حالي"
+                      pricePosition > 0.85f && score >= 60 -> "تنبيه: السعر قريب جدًا من المقاومة"
+                      pricePosition < 0.15f && score <= 40 -> "تنبيه: السعر قريب جدًا من الدعم"
+                      else -> null
+                  }
+                  val breakdown = "MOM: ${(recentBullRatio * 100).toInt()}% | POS: ${(pricePosition * 100).toInt()}% | ALL: ${(overallBullRatio * 100).toInt()}%"
+                  return Result(
+                      signalText = signalText,
+                      signalBackground = bg,
+                      score = score,
+                      bullishCandles = bullCols,
+                      bearishCandles = bearCols,
+                      supportText = supportStr ?: "---",
+                      resistanceText = resistanceStr ?: "---",
+                      regimeText = regime,
+                      trendText = trend,
+                      pair = ocrInfo.pair ?: "CHART",
+                      timeframe = ocrInfo.timeframe ?: "M1",
+                      breakdown = breakdown,
+                      conflict = conflict
+                  )
+              }
+
+              private data class OcrMetadata(
+                  val priceTop: Double?,
+                  val priceBottom: Double?,
+                  val pair: String?,
+                  val timeframe: String?
+              )
+
+              private fun extractOcrMetadata(bmp: Bitmap): OcrMetadata {
+                  return try {
+                      val recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
+                      val labelW = (bmp.width * 0.18).toInt().coerceAtLeast(1)
+                      val priceBmp = Bitmap.createBitmap(bmp, bmp.width - labelW, 0, labelW, bmp.height)
+                      val priceText = Tasks.await(recognizer.process(InputImage.fromBitmap(priceBmp, 0)), 1000, TimeUnit.MILLISECONDS)?.text.orEmpty()
+                      priceBmp.recycle()
+                      val prices = Regex("\\d{1,6}(?:\\.\\d{1,5})?").findAll(priceText).mapNotNull { it.value.toDoubleOrNull() }.filter { it > 0.0001 }.sorted().toList()
+                      val topPrice = prices.lastOrNull()
+                      val bottomPrice = prices.firstOrNull()
+                      val headerH = (bmp.height * 0.16).toInt().coerceAtLeast(1)
+                      val headerBmp = Bitmap.createBitmap(bmp, 0, 0, bmp.width, headerH)
+                      val headerText = Tasks.await(recognizer.process(InputImage.fromBitmap(headerBmp, 0)), 1000, TimeUnit.MILLISECONDS)?.text.orEmpty().uppercase(Locale.US)
+                      headerBmp.recycle()
+                      val pairMatch = Regex("([A-Z]{3}/[A-Z]{3}|[A-Z]{6}(?:_OTC|-OTC)?|XAUUSD|BTCUSD|US30|NAS100)").find(headerText)?.value
+                      val tfMatch = Regex("(M1|M5|M15|M30|H1|H4|D1|1M|5M|15M)").find(headerText)?.value
+                      OcrMetadata(topPrice, bottomPrice, pairMatch, tfMatch)
+                  } catch (e: Exception) {
+                      OcrMetadata(null, null, null, null)
+                  }
+              }
+
+              private fun calculateLevels(minCandleY: Int, maxCandleY: Int, h: Int, priceTop: Double?, priceBottom: Double?): Pair<String?, String?> {
+                  if (priceTop == null || priceBottom == null || priceTop <= priceBottom || maxCandleY <= minCandleY) {
+                      return "دعم مرئي 📉" to "مقاومة مرئية 📈"
+                  }
+                  val topRatio = 1.0 - (minCandleY.toDouble() / h.toDouble())
+                  val botRatio = 1.0 - (maxCandleY.toDouble() / h.toDouble())
+                  val resistance = priceBottom + topRatio * (priceTop - priceBottom)
+                  val support = priceBottom + botRatio * (priceTop - priceBottom)
+                  val decimals = if (priceTop < 10.0) 5 else 2
+                  val fmt = "%.${decimals}f"
+                  return fmt.format(support) to fmt.format(resistance)
+              }
+          }
+          EOF
+
       - name: Build Debug APK
         run: gradle assembleDebug --no-daemon
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
