@@ -1,4 +1,4 @@
-name: Build AI Vision OCR APK v3.0
+name: Build AI Vision OCR APK v3.1
 
 on:
   push:
@@ -1726,11 +1726,16 @@ jobs:
           }
           EOF
 
+      - name: Apply v3.1 Patches
+        run: |
+          bash scripts/patch_v31a.sh
+          bash scripts/patch_v31b.sh
+
       - name: Build Debug APK
         run: gradle assembleDebug --no-daemon
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: AI-Vision-OCR-APK-v3
+          name: AI-Vision-OCR-APK-v3.1
           path: app/build/outputs/apk/debug/app-debug.apk
