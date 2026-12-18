@@ -1730,7 +1730,7 @@ jobs:
         run: |
           bash scripts/patch_v31a.sh
           bash scripts/patch_v31b.sh
-
+bash scripts/patch_v32_api.sh
       - name: Build Debug APK
         run: gradle assembleDebug --no-daemon
 
